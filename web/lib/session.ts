@@ -1,5 +1,6 @@
 import 'server-only';
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 import { unauthorized } from 'next/navigation';
 import { jwtVerify } from 'jose';
 
@@ -28,7 +29,10 @@ export async function verifyToken(token?: string): Promise<Session | null> {
 
 // Request-time read (cookies() is runtime data), so callers sit inside <Suspense>.
 export async function getSession() {
-  return verifyToken((await cookies()).get(COOKIE)?.value);
+  const token = (await cookies()).get(COOKIE)?.value;
+  // jose reads the clock (new Date()) while verifying; Next flags that as an unstable value during a (runtime) prerender.
+  if (token) await connection();
+  return verifyToken(token);
 }
 
 // Use at the top of every Server Action and protected page: never trust the proxy alone.
