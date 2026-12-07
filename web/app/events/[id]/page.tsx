@@ -8,7 +8,7 @@ import { after } from 'next/server';
 import { deleteEvent, toggleRsvp } from '@/lib/actions/events';
 import ActionForm from '@/components/action-form';
 import SubmitButton from '@/components/submit-button';
-import { CapacityMeter, CategoryLabel, formatDate } from '@/components/event-card';
+import { CapacityMeter, CategoryLabel, DatePlate, formatDate } from '@/components/event-card';
 import { CheckIcon } from '@/components/icons';
 import { api, type Event } from '@/lib/api';
 import { logView } from '@/lib/analytics';
@@ -42,32 +42,39 @@ async function EventDetail({ params }: { params: PageProps<'/events/[id]'>['para
   after(() => logView(id, userAgent));
 
   return (
-    <article className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:gap-x-12">
-      <header className="lg:col-start-1">
-        <CategoryLabel category={event.category} />
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{event.title}</h1>
+    <article className="grid gap-10 lg:grid-cols-[1fr_19rem] lg:gap-x-14">
+      <header className="flex items-end gap-5 border-b-[3px] border-foreground pb-6 sm:gap-8 lg:col-start-1">
+        <div className="text-accent">
+          <DatePlate iso={event.startsAt} className="text-8xl sm:text-9xl" />
+        </div>
+        <h1 className="headline min-w-0 flex-1 text-5xl sm:text-7xl">{event.title}</h1>
       </header>
       <div className="lg:col-start-1">
-        {event.imageUrl && <Image src={event.imageUrl} alt={event.title} width={800} height={400} preload className="aspect-[2/1] w-full rounded-lg bg-surface object-cover" />}
-        <p className="mt-8 max-w-prose leading-relaxed text-muted">{event.description}</p>
+        {event.imageUrl && (
+          <Image src={event.imageUrl} alt={event.title} width={800} height={400} preload className="aspect-[2/1] w-full bg-surface object-cover contrast-125 grayscale mix-blend-multiply dark:opacity-85 dark:mix-blend-normal" />
+        )}
+        <p className="mt-8 max-w-prose text-lg leading-relaxed">{event.description}</p>
       </div>
       {/* When, where, who and how full, with the actions underneath. On phones it comes right after the title. */}
       <aside className="order-first row-start-2 self-start lg:sticky lg:top-8 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <dl className="divide-y divide-border border-y border-border text-sm">
+        <div className="mb-4">
+          <CategoryLabel category={event.category} />
+        </div>
+        <dl className="divide-y divide-border border-t-[3px] border-b border-t-foreground border-b-border text-sm">
           <div className="flex justify-between gap-4 py-3">
-            <dt className="text-muted">When</dt>
+            <dt className="label pt-0.5 text-muted">When</dt>
             <dd className="text-right tabular-nums">{formatDate(event.startsAt)}</dd>
           </div>
           <div className="flex justify-between gap-4 py-3">
-            <dt className="text-muted">Where</dt>
+            <dt className="label pt-0.5 text-muted">Where</dt>
             <dd className="text-right">{event.venue}</dd>
           </div>
           <div className="flex justify-between gap-4 py-3">
-            <dt className="text-muted">Organiser</dt>
+            <dt className="label pt-0.5 text-muted">Organiser</dt>
             <dd className="text-right">{event.createdBy.name}</dd>
           </div>
         </dl>
-        <p className="mt-6 text-sm font-medium tabular-nums">
+        <p className="mt-6 font-display text-2xl font-extrabold uppercase tabular-nums">
           {event.rsvpCount} / {event.capacity} going
         </p>
         <div className="mt-2">
@@ -88,7 +95,7 @@ async function Actions({ event }: { event: Event }) {
   const session = await getSession();
   if (!session)
     return (
-      <Link href={`/login?next=/events/${event._id}`} className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-medium text-white transition-opacity hover:opacity-90 w-full">
+      <Link href={`/login?next=/events/${event._id}`} className="btn w-full">
         Log in to RSVP
       </Link>
     );
@@ -98,21 +105,21 @@ async function Actions({ event }: { event: Event }) {
   return (
     <div className="space-y-3">
       {going && (
-        <p className="flex items-center gap-1.5 text-sm text-muted">
-          <CheckIcon className="size-4 text-foreground" />
+        <p className="label flex items-center gap-1.5 text-foreground">
+          <CheckIcon className="size-4 text-accent" />
           You&apos;re going
         </p>
       )}
       <ActionForm action={toggleRsvp.bind(null, event._id)}>
-        <SubmitButton className={`w-full ${going ? 'inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-surface' : 'inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-medium text-white transition-opacity hover:opacity-90'}`}>{going ? 'Cancel RSVP' : 'RSVP'}</SubmitButton>
+        <SubmitButton className={`w-full ${going ? 'btn-ink' : 'btn'}`}>{going ? 'Cancel RSVP' : 'RSVP'}</SubmitButton>
       </ActionForm>
       {event.createdBy._id === session.userId && (
         <div className="flex gap-2 pt-3">
-          <Link href={`/events/${event._id}/edit`} className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-surface flex-1">
+          <Link href={`/events/${event._id}/edit`} className="btn-ink flex-1">
             Edit
           </Link>
           <div className="flex-1"><ActionForm action={deleteEvent.bind(null, event._id)}>
-            <SubmitButton className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-surface w-full text-danger hover:bg-danger/10!">Delete</SubmitButton>
+            <SubmitButton className="btn-ink w-full border-danger! text-danger hover:bg-danger! hover:text-background!">Delete</SubmitButton>
           </ActionForm></div>
         </div>
       )}

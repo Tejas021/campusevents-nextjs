@@ -24,7 +24,7 @@ async function CategoryEvents({ params }: { params: PageProps<'/events/category/
   if (!CATEGORIES.some((c) => c === category)) notFound();
   return (
     <>
-      <h2 className="text-xl font-semibold capitalize tracking-tight">{category}</h2>
+      <h2 className="headline text-4xl text-accent sm:text-5xl">{category}</h2>
       <Suspense fallback={<p className="py-8 text-muted">Loading events…</p>}>
         <CategoryList category={category} />
       </Suspense>
@@ -36,7 +36,7 @@ async function CategoryList({ category }: { category: string }) {
   await connection(); // keeps the API call out of `next build` (no API is running in docker build)
   const { events } = await getEvents({ category });
   return (
-    <ul className="mt-4 divide-y divide-border border-y border-border">
+    <ul className="mt-6 divide-y divide-border border-t-[3px] border-b border-t-foreground border-b-border">
       {events.map((event) => (
         <EventCard key={event._id} event={event} />
       ))}

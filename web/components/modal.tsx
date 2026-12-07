@@ -20,13 +20,13 @@ export default function Modal({ children }: { children: React.ReactNode }) {
       aria-labelledby="quick-view-title"
       onClose={() => router.back()}
       onClick={(e) => e.target === e.currentTarget && dialog.current?.close()} // a click on the backdrop
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border bg-background p-0 text-foreground shadow-xl shadow-black/10 backdrop:bg-black/40 motion-safe:animate-enter"
+      className="m-auto w-[calc(100%-2rem)] max-w-xl border-2 border-foreground bg-background p-0 text-foreground shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)] backdrop:bg-[#141311]/70 motion-safe:animate-enter"
     >
-      <div className="relative p-6">
+      <div className="relative p-6 sm:p-8">
         <button
           onClick={() => dialog.current?.close()}
           aria-label="Close"
-          className="absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground"
+          className="absolute right-3 top-3 grid size-9 cursor-pointer place-items-center text-muted transition-colors hover:bg-foreground hover:text-background"
         >
           <CloseIcon className="size-4" />
         </button>

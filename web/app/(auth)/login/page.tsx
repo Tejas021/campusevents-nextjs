@@ -8,12 +8,16 @@ import { login } from '@/lib/actions/auth';
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto max-w-sm pt-4 sm:pt-10">
-      <h1 className="text-2xl font-semibold tracking-tight">Log in</h1>
-      <p className="mb-8 mt-2 text-sm text-muted">Demo user: alice@college.edu / password123</p>
-      <Suspense>
-        <LoginForm />
-      </Suspense>
+    <div className="grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-16">
+      <div className="border-b-[3px] border-foreground pb-6 lg:border-b-0 lg:border-r lg:border-r-border lg:pb-0">
+        <h1 className="headline text-7xl sm:text-9xl">Log in</h1>
+        <p className="mt-4 text-sm text-muted">Demo user: alice@college.edu / password123</p>
+      </div>
+      <div className="lg:pt-4">
+        <Suspense>
+          <LoginForm />
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -24,12 +28,12 @@ function LoginForm() {
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} className="space-y-7">
       <input type="hidden" name="next" value={next} />
       <Field label="Email" name="email" type="email" defaultValue={state.values?.email} errors={errors.email} />
       <Field label="Password" name="password" type="password" errors={errors.password} />
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      <SubmitButton className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-medium text-white transition-opacity hover:opacity-90 w-full">Log in</SubmitButton>
+      {state.error && <p className="text-sm font-medium text-danger">{state.error}</p>}
+      <SubmitButton className="btn w-full">Log in</SubmitButton>
     </form>
   );
 }

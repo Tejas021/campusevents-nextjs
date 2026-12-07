@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Modal from '@/components/modal';
-import { CapacityMeter, CategoryLabel, formatDate } from '@/components/event-card';
+import { CapacityMeter, CategoryLabel, DatePlate, formatDate } from '@/components/event-card';
 import { ArrowIcon } from '@/components/icons';
 import { getEvent } from '@/lib/data/events';
 
@@ -24,14 +24,21 @@ async function Summary({ params }: { params: PageProps<'/events/[id]'>['params']
 
   return (
     <div>
-      <CategoryLabel category={event.category} />
-      <h2 id="quick-view-title" className="mt-1.5 pr-8 text-2xl font-semibold tracking-tight">
-        {event.title}
-      </h2>
-      <p className="mt-1 text-sm tabular-nums text-muted">
-        {formatDate(event.startsAt)} · {event.venue}
-      </p>
-      <p className="mt-4 text-sm leading-relaxed">{event.description}</p>
+      <div className="flex items-end gap-5 border-b-[3px] border-foreground pb-4 pr-8">
+        <div className="text-accent">
+          <DatePlate iso={event.startsAt} />
+        </div>
+        <h2 id="quick-view-title" className="headline min-w-0 flex-1 text-4xl">
+          {event.title}
+        </h2>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <CategoryLabel category={event.category} />
+        <p className="text-sm tabular-nums text-muted">
+          {formatDate(event.startsAt)} · <span className="text-foreground">{event.venue}</span>
+        </p>
+      </div>
+      <p className="mt-4 leading-relaxed">{event.description}</p>
       <div className="mt-5 flex items-center gap-3 text-sm">
         <span className="w-28">
           <CapacityMeter going={event.rsvpCount} capacity={event.capacity} />
@@ -40,7 +47,7 @@ async function Summary({ params }: { params: PageProps<'/events/[id]'>['params']
           {event.rsvpCount} / {event.capacity} going
         </span>
       </div>
-      <a href={`/events/${id}`} className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-medium text-white transition-opacity hover:opacity-90 mt-6">
+      <a href={`/events/${id}`} className="btn mt-6">
         Open full page
         <ArrowIcon className="size-4" />
       </a>

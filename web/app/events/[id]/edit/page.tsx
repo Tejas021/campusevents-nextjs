@@ -23,7 +23,7 @@ async function Editor({ params }: { params: PageProps<'/events/[id]/edit'>['para
 
   return (
     <>
-      <h1 className="mb-8 text-xl font-semibold tracking-tight">Edit event</h1>
+      <h1 className="headline mb-10 border-b-[3px] border-foreground pb-4 text-5xl sm:text-6xl">Edit event</h1>
       <EventForm action={saveEvent.bind(null, id)} event={event} />
     </>
   );

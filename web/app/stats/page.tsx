@@ -12,12 +12,12 @@ export const metadata = { title: 'Stats' };
 export default function StatsPage() {
   return (
     <>
-      <h1 className="mb-10 text-3xl font-semibold tracking-tight">Stats</h1>
-      <h2 className="mb-4 text-sm font-medium text-muted">Events and RSVPs per category</h2>
+      <h1 className="headline mb-10 border-b-[3px] border-foreground pb-4 text-7xl sm:text-8xl">Stats</h1>
+      <h2 className="label mb-3 text-muted">Events and RSVPs per category</h2>
       <Suspense fallback={<p className="py-8 text-muted">Loading stats…</p>}>
         <CategoryStats />
       </Suspense>
-      <h2 className="mb-2 mt-16 text-sm font-medium text-muted">Coming up next</h2>
+      <h2 className="label mb-3 mt-16 text-muted">Coming up next</h2>
       <Suspense fallback={<p className="py-8 text-muted">Loading events…</p>}>
         <UpcomingEvents />
       </Suspense>
@@ -30,12 +30,12 @@ async function CategoryStats() {
   const stats = await getCategoryStats();
   const max = Math.max(1, ...stats.map((s) => s.rsvps));
   return (
-    <table className="w-full max-w-3xl text-left">
-      <thead className="border-b border-border text-xs text-muted">
+    <table className="w-full text-left">
+      <thead className="label border-b border-foreground text-muted">
         <tr>
           <th className="pb-2 font-medium">Category</th>
-          <th className="pb-2 text-right font-medium">Events</th>
-          <th className="pb-2 text-right font-medium">RSVPs</th>
+          <th className="pb-2 pl-4 text-right font-medium">Events</th>
+          <th className="pb-2 pl-4 text-right font-medium">RSVPs</th>
           <th className="w-2/5 pb-2 sm:w-1/2">
             <span className="sr-only">RSVPs chart</span>
           </th>
@@ -43,12 +43,12 @@ async function CategoryStats() {
       </thead>
       <tbody>
         {stats.map((s) => (
-          <tr key={s.category} className="border-b border-border text-sm">
-            <td className="py-3 font-medium capitalize">{s.category}</td>
-            <td className="py-3 text-right tabular-nums text-muted">{s.events}</td>
-            <td className="py-3 text-right tabular-nums">{s.rsvps}</td>
-            <td className="py-3 pl-6 sm:pl-10">
-              <div className="h-2 rounded-full bg-foreground/80" style={{ width: `${(s.rsvps / max) * 100}%` }} />
+          <tr key={s.category} className="border-b border-border">
+            <td className="headline py-4 text-3xl sm:text-4xl">{s.category}</td>
+            <td className="py-4 text-right tabular-nums text-muted">{s.events}</td>
+            <td className="py-4 text-right font-display text-3xl font-extrabold tabular-nums">{s.rsvps}</td>
+            <td className="py-4 pl-6 sm:pl-10">
+              <div className={`h-4 ${s.rsvps === max ? 'bg-accent' : 'bg-foreground'}`} style={{ width: `${(s.rsvps / max) * 100}%` }} />
             </td>
           </tr>
         ))}
@@ -61,7 +61,7 @@ async function UpcomingEvents() {
   await connection();
   const { events } = await getEvents({});
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className="divide-y divide-border border-t-[3px] border-b border-t-foreground border-b-border">
       {events.slice(0, 2).map((e) => (
         <EventCard key={e._id} event={e} />
       ))}

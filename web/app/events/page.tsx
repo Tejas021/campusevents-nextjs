@@ -26,31 +26,31 @@ async function EventList({ searchParams }: { searchParams: PageProps<'/events'>[
     <>
       <EventSearch q={String(q)} category={String(category)} />
       {events.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-border px-6 py-12 text-center">
-          <p className="font-medium">No events match your search.</p>
-          <Link href="/events" className="mt-1 inline-block text-sm text-muted underline underline-offset-4 hover:text-foreground">
+        <div className="mt-8 border-t-[3px] border-foreground py-14">
+          <p className="headline text-4xl sm:text-5xl">No events match your search.</p>
+          <Link href="/events" className="mt-4 inline-block text-sm underline decoration-accent decoration-2 hover:text-accent">
             Show all events
           </Link>
         </div>
       ) : (
-        <ul className="mt-6 divide-y divide-border border-y border-border">
+        <ul className="mt-8 divide-y divide-border border-t-[3px] border-b border-t-foreground border-b-border">
           {events.map((event) => (
             <EventCard key={event._id} event={event} />
           ))}
         </ul>
       )}
-      <nav aria-label="Pages" className="mt-8 flex items-center gap-4 text-sm">
+      <nav aria-label="Pages" className="mt-8 flex items-center gap-4">
         {current > 1 && (
-          <Link href={pageHref(current - 1)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-strong px-3 transition-colors hover:bg-surface">
+          <Link href={pageHref(current - 1)} className="btn-ink">
             <ArrowIcon className="size-3.5 rotate-180" />
             Previous
           </Link>
         )}
-        <span className="tabular-nums text-muted">
+        <span className="label tabular-nums text-muted">
           Page {current} of {pages}
         </span>
         {current < pages && (
-          <Link href={pageHref(current + 1)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-strong px-3 transition-colors hover:bg-surface">
+          <Link href={pageHref(current + 1)} className="btn-ink">
             Next
             <ArrowIcon className="size-3.5" />
           </Link>

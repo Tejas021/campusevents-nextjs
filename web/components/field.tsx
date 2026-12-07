@@ -6,15 +6,15 @@ export default function Field({
 }: { label: string; name: string; errors?: string[] } & React.ComponentProps<'input'>) {
   return (
     <label className="block">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="label">{label}</span>
       <input
         name={name}
         aria-invalid={errors ? true : undefined}
         {...props}
-        className="mt-1.5 h-10 w-full rounded-md border border-border-strong bg-background px-3 text-base transition-colors sm:text-sm hover:border-muted aria-invalid:border-danger"
+        className="input mt-1"
       />
       {errors?.map((e) => (
-        <span key={e} className="mt-1.5 block text-sm text-danger">
+        <span key={e} className="mt-1.5 block text-sm font-medium text-danger">
           {e}
         </span>
       ))}

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 // useLinkStatus must be rendered inside a <Link>. The dot has a fixed size so the nav never jumps.
 function PendingDot() {
   const { pending } = useLinkStatus();
-  return <span aria-hidden className={`ml-1 inline-block size-1.5 rounded-full align-middle ${pending ? 'bg-accent motion-safe:animate-pulse' : ''}`} />;
+  return <span aria-hidden className={`ml-1 inline-block size-1.5 align-middle ${pending ? 'bg-accent motion-safe:animate-pulse' : ''}`} />;
 }
 
 export default function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -16,7 +16,7 @@ export default function NavLink({ href, children }: { href: string; children: Re
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`transition-colors hover:text-foreground ${active ? 'font-medium text-foreground' : 'text-muted'}`}
+      className={`underline-offset-[6px] transition-colors hover:text-foreground ${active ? 'text-foreground underline decoration-2 decoration-accent' : 'text-muted'}`}
     >
       {children}
       <PendingDot />

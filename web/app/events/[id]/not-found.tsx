@@ -4,9 +4,9 @@ import Link from 'next/link';
 export default function EventNotFound() {
   return (
     <div className="py-6">
-      <h2 className="text-xl font-semibold tracking-tight">Event not found</h2>
-      <p className="mt-2 text-muted">It may have been deleted.</p>
-      <Link href="/events" className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-surface">
+      <h2 className="headline border-b-[3px] border-foreground pb-4 text-6xl sm:text-7xl">Event not found</h2>
+      <p className="mt-4 text-lg text-muted">It may have been deleted.</p>
+      <Link href="/events" className="btn-ink mt-6">
         Back to events
       </Link>
     </div>

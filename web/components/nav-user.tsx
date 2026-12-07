@@ -12,7 +12,7 @@ export default async function NavUser() {
         <Link href="/login" className="text-muted transition-colors hover:text-foreground">
           Log in
         </Link>
-        <Link href="/register" className="rounded-md border border-border-strong px-2.5 py-1.5 font-medium transition-colors hover:bg-surface">
+        <Link href="/register" className="border-2 border-foreground px-2.5 py-1 transition-colors hover:bg-foreground hover:text-background">
           Register
         </Link>
       </>
@@ -23,9 +23,9 @@ export default async function NavUser() {
         {session.name}
       </Link>
       <form action={logout} className="flex">
-        <SubmitButton className="text-muted transition-colors hover:text-foreground">Log out</SubmitButton>
+        <SubmitButton className="uppercase tracking-[inherit] text-muted transition-colors hover:text-foreground">Log out</SubmitButton>
       </form>
-      <Link href="/events/new" className="rounded-md border border-border-strong px-2.5 py-1.5 font-medium transition-colors hover:bg-surface">
+      <Link href="/events/new" className="border-2 border-foreground px-2.5 py-1 transition-colors hover:bg-foreground hover:text-background">
         New event
       </Link>
     </>

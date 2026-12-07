@@ -14,13 +14,13 @@ export default function MePage() {
 async function Profile() {
   const session = await requireUser();
   return (
-    <div className="flex items-center gap-5">
-      <div aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full border border-border bg-surface text-xl font-medium">
+    <div className="flex items-end gap-6 border-b-[3px] border-foreground pb-6 sm:gap-10">
+      <div aria-hidden className="headline grid size-24 shrink-0 place-items-center bg-accent pt-2 text-7xl text-on-accent sm:size-36 sm:text-9xl">
         {session.name.slice(0, 1)}
       </div>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Hi, {session.name}</h1>
-        <p className="mt-1 text-sm text-muted">You are logged in. Your JWT lives in an httpOnly cookie.</p>
+      <div className="min-w-0">
+        <h1 className="headline text-6xl sm:text-8xl">Hi, {session.name}</h1>
+        <p className="mt-3 text-sm text-muted">You are logged in. Your JWT lives in an httpOnly cookie.</p>
       </div>
     </div>
   );

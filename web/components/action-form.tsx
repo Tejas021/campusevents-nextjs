@@ -9,7 +9,7 @@ export default function ActionForm({ action, children }: { action: () => Promise
   return (
     <form action={formAction}>
       {children}
-      {state.error && <p role="alert" className="mt-1 text-sm text-red-600">{state.error}</p>}
+      {state.error && <p role="alert" className="mt-1 text-sm text-danger">{state.error}</p>}
     </form>
   );
 }
