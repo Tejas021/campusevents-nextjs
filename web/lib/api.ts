@@ -29,6 +29,9 @@ export class ApiError extends Error {
 // Calls the Express API. Runs on the server only, so API_URL is never sent to the browser.
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, init);
+  // Server log of every API call. Inside 'use cache' functions it only prints on a cache miss, so you can see caching work.
+  // No timing here: Date.now() during prerender triggers Next's "unstable value" error.
+  console.log(`[web → api] ${init?.method ?? 'GET'} ${path} ${res.status}`);
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new ApiError(res.status, body.error ?? `API error ${res.status}`);
