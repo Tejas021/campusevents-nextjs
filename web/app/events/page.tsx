@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { ArrowIcon } from '@/components/icons';
 import EventCard from '@/components/event-card';
 import EventSearch from '@/components/event-search';
 import { getEvents } from '@/lib/data/events';
@@ -10,7 +11,7 @@ export const metadata = { title: 'Events' };
 // read inside <Suspense>, so the page passes the Promise down and EventList awaits it.
 export default function EventsPage({ searchParams }: PageProps<'/events'>) {
   return (
-    <Suspense fallback={<p>Loading events…</p>}>
+    <Suspense fallback={<p className="py-8 text-muted">Loading events…</p>}>
       <EventList searchParams={searchParams} />
     </Suspense>
   );
@@ -25,20 +26,35 @@ async function EventList({ searchParams }: { searchParams: PageProps<'/events'>[
     <>
       <EventSearch q={String(q)} category={String(category)} />
       {events.length === 0 ? (
-        <p className="mt-6">No events match your search.</p>
+        <div className="mt-6 rounded-lg border border-border px-6 py-12 text-center">
+          <p className="font-medium">No events match your search.</p>
+          <Link href="/events" className="mt-1 inline-block text-sm text-muted underline underline-offset-4 hover:text-foreground">
+            Show all events
+          </Link>
+        </div>
       ) : (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-6 divide-y divide-border border-y border-border">
           {events.map((event) => (
             <EventCard key={event._id} event={event} />
           ))}
         </ul>
       )}
-      <nav className="mt-6 flex items-center gap-4 text-sm">
-        {current > 1 && <Link href={pageHref(current - 1)}>Previous</Link>}
-        <span>
+      <nav aria-label="Pages" className="mt-8 flex items-center gap-4 text-sm">
+        {current > 1 && (
+          <Link href={pageHref(current - 1)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-strong px-3 transition-colors hover:bg-surface">
+            <ArrowIcon className="size-3.5 rotate-180" />
+            Previous
+          </Link>
+        )}
+        <span className="tabular-nums text-muted">
           Page {current} of {pages}
         </span>
-        {current < pages && <Link href={pageHref(current + 1)}>Next</Link>}
+        {current < pages && (
+          <Link href={pageHref(current + 1)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-strong px-3 transition-colors hover:bg-surface">
+            Next
+            <ArrowIcon className="size-3.5" />
+          </Link>
+        )}
       </nav>
     </>
   );

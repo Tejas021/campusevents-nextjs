@@ -14,7 +14,8 @@ export type Event = {
   capacity: number;
   imageUrl?: string;
   createdBy: { _id: string; name: string };
-  rsvps: string[];
+  rsvpCount: number;
+  going?: boolean; // only when the request carried a valid token
 };
 
 export type EventPage = { events: Event[]; page: number; pages: number; total: number };

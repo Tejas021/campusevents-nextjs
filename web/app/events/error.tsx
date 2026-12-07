@@ -2,10 +2,10 @@
 
 export default function EventsError({ error, retry }: { error: Error; retry: () => void }) {
   return (
-    <div className="space-y-3">
-      <h2 className="text-xl font-semibold">Something went wrong</h2>
-      <p className="text-zinc-600">{error.message}</p>
-      <button onClick={() => retry()} className="rounded bg-indigo-600 px-4 py-2 text-white">
+    <div role="alert" className="py-10">
+      <h2 className="text-xl font-semibold tracking-tight">Something went wrong</h2>
+      <p className="mt-2 max-w-prose text-sm text-muted">{error.message}</p>
+      <button onClick={() => retry()} className="mt-6 h-10 cursor-pointer rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-surface">
         Try again
       </button>
     </div>

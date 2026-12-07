@@ -3,16 +3,23 @@ import { cookies } from 'next/headers';
 import { unauthorized } from 'next/navigation';
 import { jwtVerify } from 'jose';
 
-const COOKIE = 'token';
-const secret = new TextEncoder().encode(process.env.JWT_SECRET ?? 'dev-secret-change-me');
+export const COOKIE = 'token';
+
+// Read per request, not at import: `next build` imports this file with NODE_ENV=production and no secret.
+function getSecret() {
+  const secret = process.env.JWT_SECRET ?? (process.env.NODE_ENV === 'production' ? '' : 'dev-secret-change-me');
+  if (!secret) throw new Error('JWT_SECRET must be set when NODE_ENV=production');
+  return new TextEncoder().encode(secret);
+}
 
 export type Session = { userId: string; name: string; token: string };
 
 // The Express API signs the JWT; we verify it here with the same secret.
 export async function verifyToken(token?: string): Promise<Session | null> {
   if (!token) return null;
+  const secret = getSecret(); // outside the try: a missing secret must fail loudly, not look like a bad token
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] });
     return { userId: String(payload.sub), name: String(payload.name), token };
   } catch {
     return null; // expired or tampered
@@ -27,7 +34,7 @@ export async function getSession() {
 // Use at the top of every Server Action and protected page: never trust the proxy alone.
 export async function requireUser() {
   const session = await getSession();
-  if (!session) unauthorized(); // renders app/unauthorized.tsx with a 401
+  if (!session) unauthorized(); // renders app/unauthorized.tsx; the status is still 200 because this runs inside <Suspense> (PPR already sent the shell)
   return session;
 }
 

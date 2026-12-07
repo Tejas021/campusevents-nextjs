@@ -13,7 +13,7 @@ export function generateStaticParams() {
 
 export default function CategoryPage({ params }: PageProps<'/events/category/[category]'>) {
   return (
-    <Suspense fallback={<p>Loading…</p>}>
+    <Suspense fallback={<p className="py-8 text-muted">Loading…</p>}>
       <CategoryEvents params={params} />
     </Suspense>
   );
@@ -24,8 +24,8 @@ async function CategoryEvents({ params }: { params: PageProps<'/events/category/
   if (!CATEGORIES.some((c) => c === category)) notFound();
   return (
     <>
-      <h2 className="mb-4 text-xl font-semibold capitalize">{category}</h2>
-      <Suspense fallback={<p>Loading events…</p>}>
+      <h2 className="text-xl font-semibold capitalize tracking-tight">{category}</h2>
+      <Suspense fallback={<p className="py-8 text-muted">Loading events…</p>}>
         <CategoryList category={category} />
       </Suspense>
     </>
@@ -36,7 +36,7 @@ async function CategoryList({ category }: { category: string }) {
   await connection(); // keeps the API call out of `next build` (no API is running in docker build)
   const { events } = await getEvents({ category });
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="mt-4 divide-y divide-border border-y border-border">
       {events.map((event) => (
         <EventCard key={event._id} event={event} />
       ))}

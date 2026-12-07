@@ -6,9 +6,11 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { deleteEvent, toggleRsvp } from '@/lib/actions/events';
+import ActionForm from '@/components/action-form';
 import SubmitButton from '@/components/submit-button';
-import { formatDate } from '@/components/event-card';
-import type { Event } from '@/lib/api';
+import { CapacityMeter, CategoryLabel, formatDate } from '@/components/event-card';
+import { CheckIcon } from '@/components/icons';
+import { api, type Event } from '@/lib/api';
 import { logView } from '@/lib/analytics';
 import { getEvent } from '@/lib/data/events';
 import { getSession } from '@/lib/session';
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<'/events/[id]'>): P
 
 export default function EventPage({ params }: PageProps<'/events/[id]'>) {
   return (
-    <Suspense fallback={<p>Loading event…</p>}>
+    <Suspense fallback={<p className="py-8 text-muted">Loading event…</p>}>
       <EventDetail params={params} />
     </Suspense>
   );
@@ -40,46 +42,79 @@ async function EventDetail({ params }: { params: PageProps<'/events/[id]'>['para
   after(() => logView(id, userAgent));
 
   return (
-    <article className="space-y-3">
-      {event.imageUrl && (
-        <Image src={event.imageUrl} alt={event.title} width={800} height={400} preload className="h-64 w-full rounded object-cover" />
-      )}
-      <span className="rounded bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">{event.category}</span>
-      <h1 className="text-3xl font-bold">{event.title}</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        {formatDate(event.startsAt)} · {event.venue} · organised by {event.createdBy.name}
-      </p>
-      <p>{event.description}</p>
-      <p className="font-medium">
-        {event.rsvps.length} / {event.capacity} going
-      </p>
-      {/* The event above is cached; what the viewer can do depends on their cookie, so it streams in. */}
-      <Suspense>
-        <Actions event={event} />
-      </Suspense>
+    <article className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:gap-x-12">
+      <header className="lg:col-start-1">
+        <CategoryLabel category={event.category} />
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{event.title}</h1>
+      </header>
+      <div className="lg:col-start-1">
+        {event.imageUrl && <Image src={event.imageUrl} alt={event.title} width={800} height={400} preload className="aspect-[2/1] w-full rounded-lg bg-surface object-cover" />}
+        <p className="mt-8 max-w-prose leading-relaxed text-muted">{event.description}</p>
+      </div>
+      {/* When, where, who and how full, with the actions underneath. On phones it comes right after the title. */}
+      <aside className="order-first row-start-2 self-start lg:sticky lg:top-8 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <dl className="divide-y divide-border border-y border-border text-sm">
+          <div className="flex justify-between gap-4 py-3">
+            <dt className="text-muted">When</dt>
+            <dd className="text-right tabular-nums">{formatDate(event.startsAt)}</dd>
+          </div>
+          <div className="flex justify-between gap-4 py-3">
+            <dt className="text-muted">Where</dt>
+            <dd className="text-right">{event.venue}</dd>
+          </div>
+          <div className="flex justify-between gap-4 py-3">
+            <dt className="text-muted">Organiser</dt>
+            <dd className="text-right">{event.createdBy.name}</dd>
+          </div>
+        </dl>
+        <p className="mt-6 text-sm font-medium tabular-nums">
+          {event.rsvpCount} / {event.capacity} going
+        </p>
+        <div className="mt-2">
+          <CapacityMeter going={event.rsvpCount} capacity={event.capacity} />
+        </div>
+        {/* The event above is cached; what the viewer can do depends on their cookie, so it streams in. */}
+        <div className="mt-6">
+          <Suspense>
+            <Actions event={event} />
+          </Suspense>
+        </div>
+      </aside>
     </article>
   );
 }
 
 async function Actions({ event }: { event: Event }) {
   const session = await getSession();
-  if (!session) return <Link href={`/login?next=/events/${event._id}`} className="underline">Log in to RSVP</Link>;
+  if (!session)
+    return (
+      <Link href={`/login?next=/events/${event._id}`} className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-medium text-white transition-opacity hover:opacity-90 w-full">
+        Log in to RSVP
+      </Link>
+    );
 
-  const going = event.rsvps.includes(session.userId);
+  // The cached event is the same for everyone, so ask the API (with the token) whether this viewer is going.
+  const { going } = await api<Event>(`/events/${event._id}`, { headers: { authorization: `Bearer ${session.token}` } });
   return (
-    <div className="flex gap-3">
-      <form action={toggleRsvp.bind(null, event._id)}>
-        <SubmitButton className="rounded bg-indigo-600 px-4 py-2 text-white">{going ? 'Cancel RSVP' : 'RSVP'}</SubmitButton>
-      </form>
+    <div className="space-y-3">
+      {going && (
+        <p className="flex items-center gap-1.5 text-sm text-muted">
+          <CheckIcon className="size-4 text-foreground" />
+          You&apos;re going
+        </p>
+      )}
+      <ActionForm action={toggleRsvp.bind(null, event._id)}>
+        <SubmitButton className={`w-full ${going ? 'inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-surface' : 'inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-medium text-white transition-opacity hover:opacity-90'}`}>{going ? 'Cancel RSVP' : 'RSVP'}</SubmitButton>
+      </ActionForm>
       {event.createdBy._id === session.userId && (
-        <>
-          <Link href={`/events/${event._id}/edit`} className="rounded border px-4 py-2">
+        <div className="flex gap-2 pt-3">
+          <Link href={`/events/${event._id}/edit`} className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-surface flex-1">
             Edit
           </Link>
-          <form action={deleteEvent.bind(null, event._id)}>
-            <SubmitButton className="rounded border border-red-600 px-4 py-2 text-red-600">Delete</SubmitButton>
-          </form>
-        </>
+          <div className="flex-1"><ActionForm action={deleteEvent.bind(null, event._id)}>
+            <SubmitButton className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-surface w-full text-danger hover:bg-danger/10!">Delete</SubmitButton>
+          </ActionForm></div>
+        </div>
       )}
     </div>
   );

@@ -6,7 +6,7 @@ export const metadata = { title: 'New event' };
 export default function NewEventPage() {
   return (
     <>
-      <h1 className="mb-4 text-3xl font-bold">New event</h1>
+      <h1 className="mb-8 text-xl font-semibold tracking-tight">New event</h1>
       <EventForm action={saveEvent.bind(null, undefined)} />
     </>
   );

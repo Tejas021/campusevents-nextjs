@@ -9,17 +9,25 @@ export default async function NavUser() {
   if (!session)
     return (
       <>
-        <Link href="/login">Log in</Link>
-        <Link href="/register">Register</Link>
+        <Link href="/login" className="text-muted transition-colors hover:text-foreground">
+          Log in
+        </Link>
+        <Link href="/register" className="rounded-md border border-border-strong px-2.5 py-1.5 font-medium transition-colors hover:bg-surface">
+          Register
+        </Link>
       </>
     );
   return (
     <>
-      <Link href="/events/new">New event</Link>
-      <Link href="/me">{session.name}</Link>
-      <form action={logout}>
-        <SubmitButton>Log out</SubmitButton>
+      <Link href="/me" className="text-muted transition-colors hover:text-foreground">
+        {session.name}
+      </Link>
+      <form action={logout} className="flex">
+        <SubmitButton className="text-muted transition-colors hover:text-foreground">Log out</SubmitButton>
       </form>
+      <Link href="/events/new" className="rounded-md border border-border-strong px-2.5 py-1.5 font-medium transition-colors hover:bg-surface">
+        New event
+      </Link>
     </>
   );
 }

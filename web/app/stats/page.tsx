@@ -12,13 +12,13 @@ export const metadata = { title: 'Stats' };
 export default function StatsPage() {
   return (
     <>
-      <h1 className="mb-6 text-3xl font-bold">Stats</h1>
-      <h2 className="mb-2 text-xl font-semibold">Events and RSVPs per category</h2>
-      <Suspense fallback={<p>Loading stats…</p>}>
+      <h1 className="mb-10 text-3xl font-semibold tracking-tight">Stats</h1>
+      <h2 className="mb-4 text-sm font-medium text-muted">Events and RSVPs per category</h2>
+      <Suspense fallback={<p className="py-8 text-muted">Loading stats…</p>}>
         <CategoryStats />
       </Suspense>
-      <h2 className="mb-2 mt-8 text-xl font-semibold">Coming up next</h2>
-      <Suspense fallback={<p>Loading events…</p>}>
+      <h2 className="mb-2 mt-16 text-sm font-medium text-muted">Coming up next</h2>
+      <Suspense fallback={<p className="py-8 text-muted">Loading events…</p>}>
         <UpcomingEvents />
       </Suspense>
     </>
@@ -30,23 +30,25 @@ async function CategoryStats() {
   const stats = await getCategoryStats();
   const max = Math.max(1, ...stats.map((s) => s.rsvps));
   return (
-    <table className="w-full max-w-lg text-left">
-      <thead>
+    <table className="w-full max-w-3xl text-left">
+      <thead className="border-b border-border text-xs text-muted">
         <tr>
-          <th>Category</th>
-          <th>Events</th>
-          <th>RSVPs</th>
-          <th className="w-1/3" />
+          <th className="pb-2 font-medium">Category</th>
+          <th className="pb-2 text-right font-medium">Events</th>
+          <th className="pb-2 text-right font-medium">RSVPs</th>
+          <th className="w-2/5 pb-2 sm:w-1/2">
+            <span className="sr-only">RSVPs chart</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         {stats.map((s) => (
-          <tr key={s.category}>
-            <td className="capitalize">{s.category}</td>
-            <td>{s.events}</td>
-            <td>{s.rsvps}</td>
-            <td>
-              <div className="h-3 rounded bg-indigo-500" style={{ width: `${(s.rsvps / max) * 100}%` }} />
+          <tr key={s.category} className="border-b border-border text-sm">
+            <td className="py-3 font-medium capitalize">{s.category}</td>
+            <td className="py-3 text-right tabular-nums text-muted">{s.events}</td>
+            <td className="py-3 text-right tabular-nums">{s.rsvps}</td>
+            <td className="py-3 pl-6 sm:pl-10">
+              <div className="h-2 rounded-full bg-foreground/80" style={{ width: `${(s.rsvps / max) * 100}%` }} />
             </td>
           </tr>
         ))}
@@ -59,7 +61,7 @@ async function UpcomingEvents() {
   await connection();
   const { events } = await getEvents({});
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="divide-y divide-border border-y border-border">
       {events.slice(0, 2).map((e) => (
         <EventCard key={e._id} event={e} />
       ))}

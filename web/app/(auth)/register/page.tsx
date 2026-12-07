@@ -10,15 +10,15 @@ export default function RegisterPage() {
   const errors = state.fieldErrors ?? {};
 
   return (
-    <>
-      <h1 className="mb-4 text-3xl font-bold">Create an account</h1>
-      <form action={formAction} className="max-w-sm space-y-4">
-        <Field label="Name" name="name" errors={errors.name} />
-        <Field label="Email" name="email" type="email" errors={errors.email} />
+    <div className="mx-auto max-w-sm pt-4 sm:pt-10">
+      <h1 className="mb-8 text-2xl font-semibold tracking-tight">Create an account</h1>
+      <form action={formAction} className="space-y-5">
+        <Field label="Name" name="name" defaultValue={state.values?.name} errors={errors.name} />
+        <Field label="Email" name="email" type="email" defaultValue={state.values?.email} errors={errors.email} />
         <Field label="Password" name="password" type="password" errors={errors.password} />
-        {state.error && <p className="text-red-600">{state.error}</p>}
-        <SubmitButton className="rounded bg-indigo-600 px-4 py-2 text-white">Create account</SubmitButton>
+        {state.error && <p className="text-sm text-danger">{state.error}</p>}
+        <SubmitButton className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-medium text-white transition-opacity hover:opacity-90 w-full">Create account</SubmitButton>
       </form>
-    </>
+    </div>
   );
 }

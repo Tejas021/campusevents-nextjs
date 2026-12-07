@@ -1,6 +1,7 @@
 import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { api, ApiError, type Event, type EventPage } from '@/lib/api';
+import { isId } from '@/lib/validate';
 
 // Reads are cached for hours and tagged 'events'; Server Actions call updateTag('events') after a write.
 export async function getEvents(params: { q?: string; category?: string; page?: string }) {
@@ -17,6 +18,7 @@ export async function getEvent(id: string) {
   'use cache';
   cacheTag('events');
   cacheLife('hours');
+  if (!isId(id)) return null;
   try {
     return await api<Event>(`/events/${id}`);
   } catch (e) {

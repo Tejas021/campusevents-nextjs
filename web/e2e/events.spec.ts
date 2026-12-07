@@ -38,7 +38,7 @@ test('login, create an event, find it in the list, RSVP', async ({ page }) => {
 });
 
 test('non-owner gets forbidden on edit', async ({ page, request }) => {
-  const { events } = await (await request.get('http://localhost:4000/events')).json();
+  const { events } = await (await request.get(`${process.env.API_URL ?? 'http://localhost:4000'}/events`)).json();
   const alices = events.find((e: { createdBy: { name: string } }) => e.createdBy.name === 'Alice');
   await page.goto('/login');
   await page.getByLabel('Email').fill('bob@college.edu');

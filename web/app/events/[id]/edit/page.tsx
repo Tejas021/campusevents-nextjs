@@ -9,7 +9,7 @@ export const metadata = { title: 'Edit event' };
 
 export default function EditEventPage({ params }: PageProps<'/events/[id]/edit'>) {
   return (
-    <Suspense fallback={<p>Loading…</p>}>
+    <Suspense fallback={<p className="py-8 text-muted">Loading…</p>}>
       <Editor params={params} />
     </Suspense>
   );
@@ -23,7 +23,7 @@ async function Editor({ params }: { params: PageProps<'/events/[id]/edit'>['para
 
   return (
     <>
-      <h1 className="mb-4 text-3xl font-bold">Edit event</h1>
+      <h1 className="mb-8 text-xl font-semibold tracking-tight">Edit event</h1>
       <EventForm action={saveEvent.bind(null, id)} event={event} />
     </>
   );

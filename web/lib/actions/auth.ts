@@ -5,8 +5,9 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { api, ApiError } from '@/lib/api';
 import { clearSession, setSession } from '@/lib/session';
+import { safeNext } from '@/lib/validate';
 
-export type FormState = { error?: string; fieldErrors?: Record<string, string[] | undefined> };
+export type FormState = { error?: string; fieldErrors?: Record<string, string[] | undefined>; values?: Record<string, string> }; // values: what was submitted, so a failed submit keeps the input
 
 const loginSchema = z.object({
   email: z.email('Enter a valid email'),
@@ -19,8 +20,11 @@ const registerSchema = loginSchema.extend({
 
 // Shared by login and register: validate, call the API, store the JWT in an httpOnly cookie.
 async function authenticate(path: string, schema: z.ZodType, formData: FormData): Promise<FormState> {
+  const values = Object.fromEntries(formData) as Record<string, string>;
+  delete values.password; // never echo the password
+  delete values.next;
   const parsed = schema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
 
   try {
     const { token } = await api<{ token: string }>(path, {
@@ -31,11 +35,11 @@ async function authenticate(path: string, schema: z.ZodType, formData: FormData)
     await setSession(token);
     revalidatePath('/', 'layout'); // the nav shows the user, so refresh it
   } catch (e) {
-    return { error: e instanceof ApiError ? e.message : 'Could not reach the API' };
+    return { error: e instanceof ApiError ? e.message : 'Could not reach the API', values };
   }
 
   const next = String(formData.get('next') ?? '');
-  redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/events'); // redirect() throws, so it stays outside try/catch
+  redirect(safeNext(next)); // redirect() throws, so it stays outside try/catch
 }
 
 export async function login(_prev: FormState, formData: FormData) {
