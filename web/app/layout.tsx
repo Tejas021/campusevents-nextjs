@@ -7,7 +7,8 @@ import { Archivo, Big_Shoulders } from 'next/font/google';
 import './globals.css';
 
 // Condensed poster face for headlines and dates, a plain grotesque for reading.
-const poster = Big_Shoulders({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-poster' });
+// adjustFontFallback: false because Next has no size-matching data for Big Shoulders and warns without it.
+const poster = Big_Shoulders({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-poster', adjustFontFallback: false });
 const text = Archivo({ subsets: ['latin'], variable: '--font-text' });
 
 export const metadata: Metadata = {
