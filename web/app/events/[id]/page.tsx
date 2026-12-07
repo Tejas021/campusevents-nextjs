@@ -1,14 +1,26 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
 import { deleteEvent, toggleRsvp } from '@/lib/actions/events';
 import SubmitButton from '@/components/submit-button';
 import { formatDate } from '@/components/event-card';
 import type { Event } from '@/lib/api';
+import { logView } from '@/lib/analytics';
 import { getEvent } from '@/lib/data/events';
 import { getSession } from '@/lib/session';
 
-// params is a Promise in Next 16, so it is awaited inside <Suspense> too.
+// Title + Open Graph tags for sharing. getEvent() is cached, so this adds no extra API call.
+export async function generateMetadata({ params }: PageProps<'/events/[id]'>): Promise<Metadata> {
+  const event = await getEvent((await params).id);
+  if (!event) return { title: 'Event not found' };
+  const description = event.description.slice(0, 150);
+  return { title: event.title, description, openGraph: { title: event.title, description } }; // the image comes from opengraph-image.tsx
+}
+
 export default function EventPage({ params }: PageProps<'/events/[id]'>) {
   return (
     <Suspense fallback={<p>Loading event…</p>}>
@@ -22,8 +34,16 @@ async function EventDetail({ params }: { params: PageProps<'/events/[id]'>['para
   const event = await getEvent(id);
   if (!event) notFound();
 
+  // after() runs once the response has been sent, so logging never slows the page down.
+  // Request data (headers) must be read before after(), not inside it.
+  const userAgent = (await headers()).get('user-agent');
+  after(() => logView(id, userAgent));
+
   return (
     <article className="space-y-3">
+      {event.imageUrl && (
+        <Image src={event.imageUrl} alt={event.title} width={800} height={400} preload className="h-64 w-full rounded object-cover" />
+      )}
       <span className="rounded bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">{event.category}</span>
       <h1 className="text-3xl font-bold">{event.title}</h1>
       <p className="text-zinc-600 dark:text-zinc-400">

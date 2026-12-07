@@ -1,10 +1,16 @@
 import { Suspense } from 'react';
+import { connection } from 'next/server';
 import { notFound } from 'next/navigation';
 import EventCard from '@/components/event-card';
 import { getEvents } from '@/lib/data/events';
 import { CATEGORIES } from '@/lib/categories';
 
 // A second dynamic segment: /events/category/tech
+// generateStaticParams lists the values to prerender at build time; the event list itself still loads at request time.
+export function generateStaticParams() {
+  return CATEGORIES.map((category) => ({ category }));
+}
+
 export default function CategoryPage({ params }: PageProps<'/events/category/[category]'>) {
   return (
     <Suspense fallback={<p>Loading…</p>}>
@@ -16,16 +22,24 @@ export default function CategoryPage({ params }: PageProps<'/events/category/[ca
 async function CategoryEvents({ params }: { params: PageProps<'/events/category/[category]'>['params'] }) {
   const { category } = await params;
   if (!CATEGORIES.some((c) => c === category)) notFound();
-  const { events } = await getEvents({ category });
-
   return (
     <>
       <h2 className="mb-4 text-xl font-semibold capitalize">{category}</h2>
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {events.map((event) => (
-          <EventCard key={event._id} event={event} />
-        ))}
-      </ul>
+      <Suspense fallback={<p>Loading events…</p>}>
+        <CategoryList category={category} />
+      </Suspense>
     </>
+  );
+}
+
+async function CategoryList({ category }: { category: string }) {
+  await connection(); // keeps the API call out of `next build` (no API is running in docker build)
+  const { events } = await getEvents({ category });
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2">
+      {events.map((event) => (
+        <EventCard key={event._id} event={event} />
+      ))}
+    </ul>
   );
 }

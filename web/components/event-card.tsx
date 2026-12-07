@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Event } from '@/lib/api';
 
@@ -8,6 +9,9 @@ export function formatDate(iso: string) {
 export default function EventCard({ event }: { event: Event }) {
   return (
     <li className="rounded-lg border border-zinc-200 p-4 hover:shadow dark:border-zinc-800">
+      {event.imageUrl && (
+        <Image src={event.imageUrl} alt="" width={800} height={400} className="mb-3 h-32 w-full rounded object-cover" />
+      )}
       <span className="rounded bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">{event.category}</span>
       <h2 className="mt-2 text-lg font-semibold">
         <Link href={`/events/${event._id}`} className="hover:underline">

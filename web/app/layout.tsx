@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: 'Club events board for the college.',
 };
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default function RootLayout({ children, modal }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={geist.className}>
       <body className="min-h-screen bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
@@ -23,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </Link>
           <Suspense>
             <NavLink href="/events">Events</NavLink>
+            <NavLink href="/stats">Stats</NavLink>
           </Suspense>
           <div className="ml-auto flex gap-6">
             <Suspense>
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </div>
         </nav>
         <main className="mx-auto max-w-4xl px-6 py-8">{children}</main>
+        {modal}
       </body>
     </html>
   );

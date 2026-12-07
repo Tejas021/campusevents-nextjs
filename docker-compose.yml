@@ -1,0 +1,25 @@
+# docker compose up --build   then seed once:  docker compose exec api npm run seed
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+
+  api:
+    build: ./api
+    environment:
+      MONGO_URL: mongodb://mongo:27017/campusevents
+      JWT_SECRET: change-me-in-real-life
+    ports: ["4000:4000"]
+    depends_on: [mongo]
+    restart: on-failure
+
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:4000 # server-side only: the browser never sees this
+      JWT_SECRET: change-me-in-real-life # must match the api
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  mongo-data:
