@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { after } from 'next/server';
+import { after, connection } from 'next/server';
 import { deleteEvent, toggleRsvp } from '@/lib/actions/events';
 import ActionForm from '@/components/action-form';
 import SubmitButton from '@/components/submit-button';
@@ -36,13 +36,11 @@ async function EventDetail({ params }: { params: PageProps<'/events/[id]'>['para
   const event = await getEvent(id);
   if (!event) notFound();
 
-  // after() runs once the response has been sent, so logging never slows the page down.
-  // Request data (headers) must be read before after(), not inside it.
-  const userAgent = (await headers()).get('user-agent');
-  after(() => logView(id, userAgent));
-
   return (
     <article className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:gap-x-12">
+      <Suspense>
+        <LogView id={id} />
+      </Suspense>
       <header className="lg:col-start-1">
         <CategoryLabel category={event.category} />
         <h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{event.title}</h1>
@@ -82,6 +80,15 @@ async function EventDetail({ params }: { params: PageProps<'/events/[id]'>['para
       </aside>
     </article>
   );
+}
+
+// after() runs once the response is sent, so logging never slows the page down. Request data (headers) is read
+// before after() and passed in. It lives in its own component so the call never shares an async context with other request reads.
+async function LogView({ id }: { id: string }) {
+  await connection(); // only a real request logs a view, never a prerender pass
+  const userAgent = (await headers()).get('user-agent');
+  after(() => logView(id, userAgent));
+  return null;
 }
 
 async function Actions({ event }: { event: Event }) {

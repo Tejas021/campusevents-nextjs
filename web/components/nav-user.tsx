@@ -25,9 +25,11 @@ export default async function NavUser() {
       <form action={logout} className="flex">
         <SubmitButton className="text-muted transition-colors hover:text-foreground">Log out</SubmitButton>
       </form>
-      <Link href="/events/new" className="rounded-md border border-border-strong px-2.5 py-1.5 font-medium transition-colors hover:bg-surface">
+      {/* A plain <a>: a client-side <Link> would be caught by the @modal interceptors, which render nothing here, so the form never appeared. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/events/new" className="rounded-md border border-border-strong px-2.5 py-1.5 font-medium transition-colors hover:bg-surface">
         New event
-      </Link>
+      </a>
     </>
   );
 }
