@@ -34,3 +34,12 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }
+
+// Writes to the API on behalf of the logged-in user (JWT from the session cookie).
+export function send<T>(method: string, path: string, token: string, body?: unknown) {
+  return api<T>(path, {
+    method,
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import NavLink from '@/components/nav-link';
+import NavUser from '@/components/nav-user';
 import { Geist } from 'next/font/google';
 import './globals.css';
 
@@ -23,6 +24,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <Suspense>
             <NavLink href="/events">Events</NavLink>
           </Suspense>
+          <div className="ml-auto flex gap-6">
+            <Suspense>
+              <NavUser />
+            </Suspense>
+          </div>
         </nav>
         <main className="mx-auto max-w-4xl px-6 py-8">{children}</main>
       </body>
