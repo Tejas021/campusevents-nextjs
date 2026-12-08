@@ -3,7 +3,7 @@
 import { Archivo, Big_Shoulders } from 'next/font/google';
 import './globals.css'; // this replaces the root layout, so it loads the styles itself
 
-const poster = Big_Shoulders({ subsets: ['latin'], weight: '800', variable: '--font-poster' });
+const poster = Big_Shoulders({ subsets: ['latin'], weight: '800', variable: '--font-poster', adjustFontFallback: false });
 const text = Archivo({ subsets: ['latin'], variable: '--font-text' });
 
 // Catches errors in the root layout itself, so it must render its own <html> and <body>.
