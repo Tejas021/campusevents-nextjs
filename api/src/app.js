@@ -79,7 +79,13 @@ export function createApp() {
   // Request log: "GET /events?q=react 200 12ms user=<id>". Logs once the response is sent.
   app.use((req, res, next) => {
     const start = Date.now();
-    res.on("finish", () => console.log(`[api] ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms${req.userId ? ` user=${req.userId}` : ""}`));
+    res.on("finish", () =>
+      console.log(
+        `[api] ${req.method} ${req.originalUrl} ${res.statusCode} ${
+          Date.now() - start
+        }ms${req.userId ? ` user=${req.userId}` : ""}`
+      )
+    );
     next();
   });
   app.use(helmet());

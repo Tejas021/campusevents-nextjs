@@ -24,8 +24,9 @@ async function cachedEvents(params: EventQuery, key: string) {
 }
 
 // Returns null when the event doesn't exist, so pages can call notFound().
-export function getEvent(id: string) {
+export async function getEvent(id: string) {
   const key = `getEvent ${id}`;
+  // await new Promise((resolve) => setTimeout(resolve, 10000));
   return logCache(key, () => cachedEvent(id, key));
 }
 
