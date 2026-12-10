@@ -7,7 +7,7 @@ import { CATEGORIES } from "@/lib/categories";
 export default function EventsLayout({ children }: LayoutProps<"/events">) {
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 bg-red-500">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <h1 className="headline text-7xl sm:text-8xl">
           <Link href="/events">Events</Link>
         </h1>
