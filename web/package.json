@@ -10,7 +10,8 @@
     "lint": "eslint",
     "e2e": "playwright test",
     "postbuild": "cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
-    "test": "node --import ./test/setup.mjs --test \"test/*.test.ts\""
+    "test": "node --import ./test/setup.mjs --test \"test/*.test.ts\"",
+    "analyze": "next analyze"
   },
   "dependencies": {
     "jose": "^6.3.0",

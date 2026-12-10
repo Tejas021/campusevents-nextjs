@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { after, connection } from "next/server";
 import { deleteEvent, toggleRsvp } from "@/lib/actions/events";
 import ActionForm from "@/components/action-form";
+import LiveGoing from "@/components/live-going";
 import SubmitButton from "@/components/submit-button";
 import {
   CapacityMeter,
@@ -101,7 +102,7 @@ async function EventDetail({
           </div>
         </dl>
         <p className="mt-6 font-display text-2xl font-extrabold uppercase tabular-nums">
-          {event.rsvpCount} / {event.capacity} going
+          <LiveGoing id={event._id} initial={event.rsvpCount} capacity={event.capacity} />
         </p>
         <div className="mt-2">
           <CapacityMeter going={event.rsvpCount} capacity={event.capacity} />
